@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Tinder with Quick Offers</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.20.15/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root" class="min-h-screen bg-gray-100 flex items-center justify-center"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Пример данных резюме кандидатов
+    const resumes = [
+      {
+        id: 1,
+        name: "Анна Иванова",
+        position: "Frontend Developer",
+        experience: 3,
+        location: "Москва",
+        skills: ["React", "JavaScript", "CSS", "HTML"],
+      },
+      {
+        id: 2,
+        name: "Иван Петров",
+        position: "Backend Developer",
+        experience: 5,
+        location: "Санкт-Петербург",
+        skills: ["Node.js", "Python", "SQL"],
+      },
+      {
+        id: 3,
+        name: "Мария Сидорова",
+        position: "Full Stack Developer",
+        experience: 4,
+        location: "Москва",
+        skills: ["React", "Node.js", "MongoDB", "JavaScript"],
+      },
+      {
+        id: 4,
+        name: "Алексей Кузнецов",
+        position: "Frontend Developer",
+        experience: 2,
+        location: "Казань",
+        skills: ["Vue.js", "JavaScript", "CSS"],
+      },
+    ];
+
+    // Требования вакансии (пример)
+    const jobRequirements = {
+      position: "Frontend Developer",
+      minExperience: 2,
+      location: "Москва",
+      requiredSkills: ["React", "JavaScript"],
+    };
+
+    // Компонент карточки резюме
+    const ResumeCard = ({ resume, onSwipe }) => {
+      return (
+        <div className="bg-white rounded-lg shadow-lg p-6 w-80 text-center">
+          <h2 className="text-2xl font-bold">{resume.name}</h2>
+          <p className="text-gray-600">Позиция: {resume.position}</p>
+          <p className="text-gray-600">Опыт: {resume.experience} года</p>
+          <p className="text-gray-600">Локация: {resume.location}</p>
+          <p className="text-gray-600">Навыки: {resume.skills.join(", ")}</p>
+          <div className="mt-4 flex justify-center gap-4">
+            <button
+              onClick={() => onSwipe(resume.id, "reject")}
+              className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+            >
+              Отклонить
+            </button>
+            <button
+              onClick={() => onSwipe(resume.id, "accept")}
+              className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+            >
+              Пригласить
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    // Основной компонент приложения
+    const App = () => {
+      const [currentResumeIndex, setCurrentResumeIndex] = useState(0);
+      const [selectedCandidates, setSelectedCandidates] = useState([]);
+      const [quickOffers, setQuickOffers] = useState([]);
+
+      // Функция для генерации "быстрых офферов"
+      const generateQuickOffers = () => {
+        const offers = resumes.filter((resume) => {
+          // Проверяем соответствие требованиям вакансии
+          const hasRequiredSkills = jobRequirements.requiredSkills.every((skill) =>
+            resume.skills.includes(skill)
+          );
+          const meetsExperience = resume.experience >= jobRequirements.minExperience;
+          const matchesLocation = resume.location === jobRequirements.location;
+          return hasRequiredSkills && meetsExperience && matchesLocation;
+        });
+        setQuickOffers(offers);
+      };
+
+      // Выполняем генерацию офферов при загрузке
+      useEffect(() => {
+        generateQuickOffers();
+      }, []);
+
+      // Обработка свайпа
+      const handleSwipe = (resumeId, action) => {
+        if (action === "accept") {
+          setSelectedCandidates([
+            ...selectedCandidates,
+            resumes.find((r) => r.id === resumeId),
+          ]);
+        }
+        setCurrentResumeIndex((prev) => (prev + 1) % resumes.length);
+      };
+
+      return (
+        <div className="text-center p-4">
+          <h1 className="text-3xl font-bold mb-6">Resume Tinder</h1>
+
+          {/* Отображение текущего резюме */}
+          {currentResumeIndex < resumes.length ? (
+            <ResumeCard
+              resume={resumes[currentResumeIndex]}
+              onSwipe={handleSwipe}
+            />
+          ) : (
+            <p className="text-gray-600">Больше нет резюме для просмотра!</p>
+          )}
+
+          {/* Быстрые офферы */}
+          <div className="mt-8">
+            <h2 className="text-2xl font-semibold mb-4">Быстрые офферы</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {quickOffers.length > 0 ? (
+                quickOffers.map((resume) => (
+                  <div
+                    key={resume.id}
+                    className="bg-white rounded-lg shadow-md p-4"
+                  >
+                    <h3 className="text-xl font-bold">{resume.name}</h3>
+                    <p className="text-gray-600">Позиция: {resume.position}</p>
+                    <p className="text-gray-600">Опыт: {resume.experience} года</p>
+                    <p className="text-gray-600">Локация: {resume.location}</p>
+                    <p className="text-gray-600">Навыки: {resume.skills.join(", ")}</p>
+                    <button
+                      onClick={() => handleSwipe(resume.id, "accept")}
+                      className="mt-2 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+                    >
+                      Пригласить на интервью
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-600">Нет подходящих кандидатов</p>
+              )}
+            </div>
+          </div>
+
+          {/* Отображение выбранных кандидатов */}
+          {selectedCandidates.length > 0 && (
+            <div className="mt-8">
+              <h2 className="text-2xl font-semibold mb-4">Выбранные кандидаты</h2>
+              <div className="flex flex-wrap gap-4 justify-center">
+                {selectedCandidates.map((candidate) => (
+                  <div key={candidate.id} className="bg-green-100 rounded-lg p-4">
+                    <p className="font-bold">{candidate.name}</p>
+                    <p className="text-gray-600">Позиция: {candidate.position}</p>
+                    <p className="text-gray-600">Локация: {candidate.location}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // Рендеринг приложения
+    ReactDOM.render(<App />, document.getElementById("root"));
+  </script>
+</body>
+</html>
